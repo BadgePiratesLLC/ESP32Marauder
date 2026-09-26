@@ -227,7 +227,21 @@ void MenuFunctions::main(uint32_t currentTime)
         (wifi_scan_obj.currentScanMode != WIFI_SCAN_GPS_NMEA))
     {
       // Stop the current scan
-      if ((wifi_scan_obj.currentScanMode == WIFI_SCAN_SAE_COMMIT) ||
+      //
+      // Nexus 0e69352a: WIFI_SCAN_AP/PROBE/RAW_CAPTURE/SIG_STREN were absent
+      // from this touch-driven stop list (present in the #ifndef HAS_ILI9341
+      // physical-button list a few lines down, and in WIFI_SCAN_SIG_STREN's
+      // case, in upstream's own touch list too - our fork dropped it). Since
+      // HAS_ILI9341 is defined for every touchscreen badge build, that button
+      // list never compiles in here, so a touch during any of these four scan
+      // modes silently did nothing - Kevin reported this exact scenario, tap
+      // during a scan with no way to stop it (WIFI_SCAN_AP, "Scan APs", is
+      // one of the very first menu items a new user reaches).
+      if ((wifi_scan_obj.currentScanMode == WIFI_SCAN_AP) ||
+          (wifi_scan_obj.currentScanMode == WIFI_SCAN_PROBE) ||
+          (wifi_scan_obj.currentScanMode == WIFI_SCAN_RAW_CAPTURE) ||
+          (wifi_scan_obj.currentScanMode == WIFI_SCAN_SIG_STREN) ||
+          (wifi_scan_obj.currentScanMode == WIFI_SCAN_SAE_COMMIT) ||
           (wifi_scan_obj.currentScanMode == WIFI_SCAN_DETECT_FOLLOW) ||
           (wifi_scan_obj.currentScanMode == WIFI_SCAN_STATION_WAR_DRIVE) ||
           (wifi_scan_obj.currentScanMode == WIFI_SCAN_STATION) ||
